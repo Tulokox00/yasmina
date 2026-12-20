@@ -1,0 +1,10 @@
+{
+  "name": "calendario-de-amor",
+  "private": true,
+  "engines": {
+    "node": "22.x"
+  },
+  "dependencies": {
+    "@vercel/blob": "^3.0.0"
+  }
+}

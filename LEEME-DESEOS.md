@@ -1,15 +1,16 @@
-# Deseos en JSON
+# Deseos en Vercel
 
-La lista se carga siempre desde `deseos.json`. Al guardar, `servidor.cjs` escribe el deseo en ese archivo. La lista se vuelve a leer al abrirla y después de guardar.
+La función `api/wishes.mjs` lee y escribe `deseos.json` en Vercel Blob. El archivo del proyecto sirve como contenido inicial hasta que se guarda el primer deseo. Los cambios se guardan en Blob y no modifican el archivo del repositorio.
 
-Para iniciar el servidor con Node.js desde esta carpeta
+## Publicar
 
-```powershell
-node servidor.cjs
-```
+1. Sube el proyecto completo a Vercel, incluidos `api/`, `package.json`, `deseos.json` y `assets/`.
+2. En el proyecto de Vercel abre **Storage**, crea un almacén **Blob** privado y conéctalo al proyecto.
+3. Vuelve a desplegar el proyecto después de conectar el almacén. Usa Node.js 22.
+4. Abre la web publicada y guarda un deseo. El archivo `deseos.json` aparecerá en Blob.
 
-En el ordenador abre http://localhost:3000. En el iPhone, conectado a la misma red, abre la dirección IP local del ordenador seguida de `:3000`. El servidor debe seguir funcionando para guardar. Los dispositivos de esa red que accedan a la web pueden ver los deseos.
+La lista se carga desde la función de Vercel al abrirla. Los visitantes de la web pueden ver y añadir deseos mediante la lista.
 
-En GitHub Pages los archivos son de solo lectura. Allí se puede leer `deseos.json`, pero para guardar hay que alojar el servidor con almacenamiento persistente. La web desactiva el guardado cuando el servidor no está disponible.
+## Desarrollo local
 
-Si quedan deseos de una versión anterior en el navegador de esta misma dirección, se importan al JSON al abrir la web con el servidor. Los deseos de otra dirección no se pueden importar automáticamente.
+También puedes ejecutar `node servidor.cjs` para usar el archivo local. En ese caso abre http://localhost:3000.

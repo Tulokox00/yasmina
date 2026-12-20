@@ -90,9 +90,10 @@
 
   let toastTimer = null;
   let wishes = [];
-  const useWishJson = window.WISH_JSON_SERVER === true;
+  let useWishJson = false;
   let wishJsonReady = Promise.resolve();
   let wishFileLoaded = false;
+  let wishLoadError = "";
 
   let enteredPin = "";
   let isCheckingPin = false;
@@ -734,12 +735,22 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: wish.id, text: wish.text, createdAt: wish.createdAt })
     });
-    if (!res.ok) throw new Error("No se pudo guardar en el archivo");
+    if (!res.ok) {
+      const detail = await res.json().catch(() => ({}));
+      throw new Error(detail.error || "No se pudo guardar el deseo en el archivo");
+    }
     return res.json();
   }
 
   async function readWishFile() {
-    const res = await fetch("deseos.json", { cache: "no-store" });
+    const api = await fetch("api/wishes", { cache: "no-store" });
+    useWishJson = api.ok && (api.headers.get("content-type") || "").includes("application/json");
+    if (!useWishJson && api.status !== 404 && api.status !== 405) {
+      const detail = await api.json().catch(() => ({}));
+      if (detail.error) throw new Error(detail.error);
+      throw new Error("No se pudo conectar con el servidor de deseos");
+    }
+    const res = useWishJson ? api : await fetch("deseos.json", { cache: "no-store" });
     if (!res.ok) throw new Error("No se pudo leer deseos.json");
     const data = await res.json();
     if (!Array.isArray(data)) throw new Error("Formato de deseos incorrecto");
@@ -776,11 +787,17 @@
     wishJsonReady = wishJsonReady.catch(() => {}).then(async () => {
       try {
         let data = await readWishFile();
-        if (await migrateLegacyWishes(data)) data = await readWishFile();
+        try {
+          if (await migrateLegacyWishes(data)) data = await readWishFile();
+        } catch {
+          showToast("No se pudieron importar los deseos anteriores");
+        }
         wishes = data;
         wishFileLoaded = true;
-      } catch {
+        wishLoadError = "";
+      } catch (error) {
         wishFileLoaded = false;
+        wishLoadError = error.message || "No se pudo cargar deseos.json";
       }
       renderWishlist();
     });
@@ -790,7 +807,7 @@
   function renderWishlist() {
     if (wishStorageStatus) {
       wishStorageStatus.textContent = !wishFileLoaded
-        ? "No se pudo cargar deseos.json"
+        ? (wishLoadError || "Cargando deseos…")
         : (useWishJson ? "Guardado en deseos.json" : "Solo lectura · inicia el servidor para guardar");
     }
     const submit = document.getElementById("wish-submit-btn");
@@ -835,9 +852,9 @@
       });
       wishForm.reset();
       await reloadWishes();
-      showToast("Deseo guardado en deseos.json");
-    } catch {
-      showToast("No se pudo guardar el deseo en el archivo");
+          showToast("Deseo guardado en deseos.json");
+    } catch (error) {
+      showToast(error.message || "No se pudo guardar el deseo en el archivo");
     } finally {
       submit.disabled = !useWishJson || !wishFileLoaded;
     }
