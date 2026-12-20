@@ -9,7 +9,8 @@
   const STORAGE_KEYS = {
     unlocked: "love_calendar_unlocked_v1",
     openedDays: "love_calendar_opened_days_v1",
-    favoriteDays: "love_calendar_favorites_v1"
+    favoriteDays: "love_calendar_favorites_v1",
+    wishes: "love_calendar_wishes_v1"
   };
 
   // DOM References
@@ -74,6 +75,24 @@
   const nextDayBtn = document.getElementById("next-day-btn");
   const favDayBtn = document.getElementById("fav-day-btn");
   const favDayLabel = document.getElementById("fav-day-label");
+
+  // Wish list & bottom dock DOM
+  const openWishlistBtn = document.getElementById("open-wishlist-btn");
+  const wishBannerCount = document.getElementById("wish-banner-count");
+  const wishBannerSub = document.getElementById("wish-banner-sub");
+  const dockWishBadge = document.getElementById("dock-wish-badge");
+  const wishlistModal = document.getElementById("wishlist-modal");
+  const wishForm = document.getElementById("wish-form");
+  const wishInput = document.getElementById("wish-input");
+  const wishlistItems = document.getElementById("wishlist-items");
+  const wishStorageStatus = document.getElementById("wish-storage-status");
+  const toastEl = document.getElementById("toast");
+
+  let toastTimer = null;
+  let wishes = [];
+  const useWishJson = window.WISH_JSON_SERVER === true;
+  let wishJsonReady = Promise.resolve();
+  let wishFileLoaded = false;
 
   let enteredPin = "";
   let isCheckingPin = false;
@@ -518,6 +537,7 @@
     }
     if (!document.querySelector(".modal-backdrop.is-open")) {
       document.body.classList.remove("modal-open");
+      setDockActive("calendar");
     }
   }
 
@@ -697,6 +717,144 @@
     openModal(dayModal);
   }
 
+  // ==================== TOAST & WISH LIST ====================
+  function showToast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add("is-visible");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastEl.classList.remove("is-visible");
+    }, 2400);
+  }
+
+  async function postJsonWish(wish) {
+    const res = await fetch("api/wishes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: wish.id, text: wish.text, createdAt: wish.createdAt })
+    });
+    if (!res.ok) throw new Error("No se pudo guardar en el archivo");
+    return res.json();
+  }
+
+  async function readWishFile() {
+    const res = await fetch("deseos.json", { cache: "no-store" });
+    if (!res.ok) throw new Error("No se pudo leer deseos.json");
+    const data = await res.json();
+    if (!Array.isArray(data)) throw new Error("Formato de deseos incorrecto");
+    return data.filter((wish) => wish && typeof wish.text === "string");
+  }
+
+  // Importa una sola vez los deseos de versiones anteriores en esta dirección.
+  async function migrateLegacyWishes(fileWishes) {
+    if (!useWishJson) return false;
+    let legacy;
+    try {
+      legacy = JSON.parse(localStorage.getItem(STORAGE_KEYS.wishes) || "[]");
+    } catch {
+      return false;
+    }
+    if (!Array.isArray(legacy) || !legacy.length) return false;
+    const ids = new Set(fileWishes.map((wish) => wish.id));
+    for (const wish of legacy) {
+      if (!wish || typeof wish.text !== "string" || !wish.text.trim()) continue;
+      const id = wish.id || `legacy-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+      if (!ids.has(id)) {
+        const saved = await postJsonWish({ ...wish, id });
+        ids.add(saved.id);
+      }
+    }
+    const verified = await readWishFile();
+    if (verified.length) {
+      try { localStorage.removeItem(STORAGE_KEYS.wishes); } catch {}
+    }
+    return true;
+  }
+
+  function reloadWishes() {
+    wishJsonReady = wishJsonReady.catch(() => {}).then(async () => {
+      try {
+        let data = await readWishFile();
+        if (await migrateLegacyWishes(data)) data = await readWishFile();
+        wishes = data;
+        wishFileLoaded = true;
+      } catch {
+        wishFileLoaded = false;
+      }
+      renderWishlist();
+    });
+    return wishJsonReady;
+  }
+
+  function renderWishlist() {
+    if (wishStorageStatus) {
+      wishStorageStatus.textContent = !wishFileLoaded
+        ? "No se pudo cargar deseos.json"
+        : (useWishJson ? "Guardado en deseos.json" : "Solo lectura · inicia el servidor para guardar");
+    }
+    const submit = document.getElementById("wish-submit-btn");
+    if (submit) submit.disabled = !useWishJson || !wishFileLoaded;
+    if (wishBannerCount) {
+      wishBannerCount.textContent = `${wishes.length} ${wishes.length === 1 ? "deseo" : "deseos"}`;
+    }
+    if (wishBannerSub) wishBannerSub.textContent = "Escribe y guarda tus deseos";
+    if (dockWishBadge) {
+      dockWishBadge.hidden = wishes.length === 0;
+      dockWishBadge.textContent = String(wishes.length);
+    }
+    if (!wishlistItems) return;
+    if (!wishes.length) {
+      wishlistItems.innerHTML = wishFileLoaded
+        ? '<p class="wish-empty">Todavía no hay deseos guardados.</p>'
+        : '<p class="wish-empty">No se pudieron cargar los deseos.</p>';
+      return;
+    }
+    wishlistItems.innerHTML = wishes.map((wish) =>
+      `<div class="simple-wish">${escapeHtml(wish.text)}</div>`
+    ).join("");
+  }
+
+  async function addWish(text) {
+    const cleanText = String(text || "").trim();
+    if (!cleanText) {
+      wishInput.focus();
+      return;
+    }
+    if (!useWishJson || !wishFileLoaded) {
+      showToast("Inicia el servidor para guardar en deseos.json");
+      return;
+    }
+    const submit = document.getElementById("wish-submit-btn");
+    submit.disabled = true;
+    try {
+      await postJsonWish({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+        text: cleanText,
+        createdAt: new Date().toISOString()
+      });
+      wishForm.reset();
+      await reloadWishes();
+      showToast("Deseo guardado en deseos.json");
+    } catch {
+      showToast("No se pudo guardar el deseo en el archivo");
+    } finally {
+      submit.disabled = !useWishJson || !wishFileLoaded;
+    }
+  }
+
+  function openWishlistModal() {
+    tapHaptic(8);
+    reloadWishes();
+    openModal(wishlistModal);
+  }
+
+  function setDockActive(name) {
+    document.querySelectorAll(".dock-btn").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.dataset.dock === name);
+    });
+  }
+
   // ==================== EVENT LISTENERS ====================
   function bindEvents() {
     keypad.addEventListener("click", (e) => {
@@ -731,6 +889,33 @@
     videoBtn.addEventListener("click", openVideoModal);
 
     if (openNoteBtn) openNoteBtn.addEventListener("click", openNoteModal);
+    if (openWishlistBtn) openWishlistBtn.addEventListener("click", openWishlistModal);
+
+    // Bottom dock navigation
+    document.querySelectorAll(".dock-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.dock;
+        tapHaptic(8);
+        setDockActive(target);
+        if (target === "calendar") {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else if (target === "video") {
+          openVideoModal();
+        } else if (target === "wishes") {
+          openWishlistModal();
+        } else if (target === "promise") {
+          const el = document.getElementById("special-section") || specialDayBtn;
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+
+    if (wishForm) {
+      wishForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        addWish(wishInput.value);
+      });
+    }
     if (nextNoteBtn) {
       nextNoteBtn.addEventListener("click", () => {
         tapHaptic(8);
@@ -825,6 +1010,18 @@
 
   // ==================== INIT ====================
   function init() {
+    // Keep sheets inside the visible area when the iPhone keyboard opens.
+    if (window.visualViewport) {
+      const updateVisibleViewport = () => {
+        const viewport = window.visualViewport;
+        document.documentElement.style.setProperty("--visual-height", `${viewport.height}px`);
+        document.documentElement.style.setProperty("--visual-top", `${viewport.offsetTop}px`);
+      };
+      window.visualViewport.addEventListener("resize", updateVisibleViewport);
+      window.visualViewport.addEventListener("scroll", updateVisibleViewport);
+      updateVisibleViewport();
+    }
+
     passwordHintEl.textContent = config.passwordHint;
     videoBadgeEl.textContent = config.alwaysVideo.badge;
     videoTitleEl.textContent = config.alwaysVideo.title;
@@ -838,6 +1035,8 @@
     specialSubtitleEl.textContent = specialDay.subtitle;
 
     createStars();
+    renderWishlist();
+    reloadWishes();
     bindEvents();
 
     let alreadyUnlocked = false;

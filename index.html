@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Nuestro Amor">
@@ -266,7 +266,7 @@
         <div class="days-grid" id="days-grid"></div>
 
         <!-- Featured Day: 25 de marzo de 2028 -->
-        <div class="section-heading section-heading--special">
+        <div class="section-heading section-heading--special" id="special-section">
           <h3>Un Día para el Futuro</h3>
           <span class="arabic-tag" lang="ar" dir="rtl">إن شاء الله</span>
         </div>
@@ -323,6 +323,27 @@
           </div>
         </button>
 
+        <!-- Wish List Highlight Card -->
+        <button type="button" id="open-wishlist-btn" class="wish-banner" aria-label="Abrir la lista de deseos">
+          <div class="wish-banner__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l1.9 4.4L18.5 9l-4.6 1.6L12 15l-1.9-4.4L5.5 9l4.6-1.6L12 3Z"/>
+              <path d="M5 19h14"/>
+              <path d="M7 16h10"/>
+            </svg>
+          </div>
+          <div class="wish-banner__text">
+            <div class="wish-banner__top">
+              <strong>Lista de deseos</strong>
+              <span class="wish-count-pill" id="wish-banner-count">0 deseos</span>
+            </div>
+            <span id="wish-banner-sub">Apunta aquí todo lo que te haga ilusión</span>
+          </div>
+          <svg class="wish-banner__chevron" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m9 18 6-6-6-6"/>
+          </svg>
+        </button>
+
         <!-- Interactive Love Note Card ("¿Me echas de menos?") -->
         <button type="button" id="open-note-btn" class="note-banner" aria-label="Abrir un mensaje de amor al azar">
           <div class="note-banner__icon" aria-hidden="true">
@@ -344,6 +365,39 @@
           <p>Desde 2025, contigo en cada paso · Inshallah para siempre</p>
         </footer>
       </main>
+
+      <!-- Floating iPhone-style Glass Bottom Tab Bar -->
+      <nav class="bottom-dock" aria-label="Navegación principal">
+        <button type="button" class="dock-btn is-active" data-dock="calendar" aria-label="Calendario">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="16" rx="3"/>
+            <path d="M8 3v4M16 3v4M3 10h18"/>
+          </svg>
+          <span>Calendario</span>
+        </button>
+        <button type="button" class="dock-btn" data-dock="video" aria-label="Vídeo especial">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="m10 8.5 6 3.5-6 3.5V8.5Z" fill="currentColor" stroke="none"/>
+          </svg>
+          <span>Vídeo</span>
+        </button>
+        <button type="button" class="dock-btn" data-dock="wishes" aria-label="Lista de deseos">
+          <span class="dock-icon-wrap">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3l2 4.8L19 9.5l-4 3.4L16.3 18 12 15.2 7.7 18 9 12.9l-4-3.4 5-1.7L12 3Z"/>
+            </svg>
+            <span class="dock-badge" id="dock-wish-badge" hidden>0</span>
+          </span>
+          <span>Deseos</span>
+        </button>
+        <button type="button" class="dock-btn" data-dock="promise" aria-label="25 de marzo de 2028">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15.8 3.2A8.5 8.5 0 1 0 20.8 16a7 7 0 0 1-5-12.8Z"/>
+          </svg>
+          <span>2028</span>
+        </button>
+      </nav>
     </section>
   </div>
 
@@ -454,6 +508,35 @@
       </div>
     </div>
   </div>
+
+  <!-- ==================== MODAL: WISH LIST ("LISTA DE DESEOS") ==================== -->
+  <div class="modal-backdrop" id="wishlist-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="wishlist-modal-title">
+    <div class="modal-sheet modal-sheet--wishlist">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="wishlist-modal-title">Lista de deseos</h3>
+        </div>
+        <button type="button" class="close-btn" data-close-modal="wishlist-modal" aria-label="Cerrar lista de deseos">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="wish-form" class="wish-form" autocomplete="off">
+        <label class="wish-label" for="wish-input">Escribe tu deseo</label>
+        <textarea id="wish-input" class="wish-input" rows="3" maxlength="500" placeholder="Escribe aquí tu deseo…" required></textarea>
+        <button type="submit" id="wish-submit-btn" class="wish-submit-btn">Guardar deseo</button>
+      </form>
+      <p class="wish-storage-status" id="wish-storage-status"></p>
+      <h4 class="wish-list-title">Deseos guardados</h4>
+      <div class="wish-list" id="wishlist-items" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="data.js"></script>
   <script src="app.js"></script>

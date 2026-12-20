@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" fill="none">
+  <defs>
+    <linearGradient id="gold" x1="30" y1="0" x2="310" y2="300" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f8e8b3"/><stop offset=".52" stop-color="#dfbc6b"/><stop offset="1" stop-color="#987432"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#dfbc6b" stop-opacity=".24"/><stop offset="1" stop-color="#dfbc6b" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="tiles" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M16 1 20 12 31 16 20 20 16 31 12 20 1 16 12 12Z" stroke="#dfbc6b" stroke-opacity=".22" stroke-width=".7"/>
+    </pattern>
+    <clipPath id="arch"><path d="M78 290V141C78 87 121 44 180 13c59 31 102 74 102 128v149Z"/></clipPath>
+  </defs>
+  <circle cx="180" cy="145" r="143" fill="url(#halo)"/>
+  <path d="M78 290V141C78 87 121 44 180 13c59 31 102 74 102 128v149Z" fill="#102f2a" fill-opacity=".7"/>
+  <path d="M78 290V141C78 87 121 44 180 13c59 31 102 74 102 128v149Z" fill="url(#tiles)" clip-path="url(#arch)"/>
+  <g stroke="url(#gold)">
+    <path d="M70 291V141C70 82 119 35 180 5c61 30 110 77 110 136v150" stroke-width="1.5"/>
+    <path d="M80 291V142c0-53 43-97 100-126 57 29 100 73 100 126v149" stroke-width="1"/>
+    <path d="M90 291V145c0-49 38-89 90-117 52 28 90 68 90 117v146" stroke-width=".8" opacity=".65"/>
+    <path d="M53 291h254M66 284h228" stroke-width="1"/>
+    <circle cx="180" cy="145" r="53" stroke-dasharray="2 5" opacity=".7"/>
+  </g>
+  <path d="M187 104a38 38 0 1 0 29 61c-26 8-53-11-53-38 0-10 3-17 8-24 5-1 11-1 16 1Z" fill="url(#gold)"/>
+  <g fill="#faeac0">
+    <path d="m211 101 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
+    <path d="m232 146 1.5 4.5 4.5 1.5-4.5 1.5-1.5 4.5-1.5-4.5-4.5-1.5 4.5-1.5Z"/>
+    <path d="m125 120 1.5 4.5 4.5 1.5-4.5 1.5-1.5 4.5-1.5-4.5-4.5-1.5 4.5-1.5Z"/>
+    <circle cx="139" cy="83" r="1.5"/><circle cx="226" cy="83" r="1.5"/><circle cx="119" cy="180" r="1.5"/><circle cx="244" cy="191" r="1.5"/>
+  </g>
+</svg>
