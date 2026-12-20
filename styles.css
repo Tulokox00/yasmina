@@ -2595,6 +2595,15 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   color: var(--ivory-muted);
   font-size: .75rem;
 }
+.wish-save-feedback {
+  margin: 0;
+  color: var(--gold-light);
+  font-size: .86rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.wish-save-feedback:empty { display: none; }
+.wish-save-feedback.is-error { color: var(--error); }
 .simple-wish {
   padding: 14px 16px;
   border: 1px solid var(--gold-border);

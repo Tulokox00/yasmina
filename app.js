@@ -86,6 +86,7 @@
   const wishInput = document.getElementById("wish-input");
   const wishlistItems = document.getElementById("wishlist-items");
   const wishStorageStatus = document.getElementById("wish-storage-status");
+  const wishSaveFeedback = document.getElementById("wish-save-feedback");
   const toastEl = document.getElementById("toast");
 
   let toastTimer = null;
@@ -94,6 +95,8 @@
   let wishJsonReady = Promise.resolve();
   let wishFileLoaded = false;
   let wishLoadError = "";
+  let pendingWish = null;
+  let wishSaving = false;
 
   let enteredPin = "";
   let isCheckingPin = false;
@@ -730,16 +733,29 @@
   }
 
   async function postJsonWish(wish) {
-    const res = await fetch("api/wishes", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: wish.id, text: wish.text, createdAt: wish.createdAt })
-    });
-    if (!res.ok) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20000);
+    try {
+      const res = await fetch("api/wishes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: wish.id, text: wish.text, createdAt: wish.createdAt }),
+        signal: controller.signal
+      });
       const detail = await res.json().catch(() => ({}));
-      throw new Error(detail.error || "No se pudo guardar el deseo en el archivo");
+      if (!res.ok || !detail.id || typeof detail.text !== "string") {
+        throw new Error(detail.error || "El servidor no pudo guardar el deseo. Inténtalo de nuevo.");
+      }
+      return detail;
+    } finally {
+      clearTimeout(timeout);
     }
-    return res.json();
+  }
+
+  function showWishFeedback(message, isError = false) {
+    if (!wishSaveFeedback) return;
+    wishSaveFeedback.textContent = message;
+    wishSaveFeedback.classList.toggle("is-error", isError);
   }
 
   async function readWishFile() {
@@ -811,7 +827,7 @@
         : (useWishJson ? "Guardado en deseos.json" : "Solo lectura · inicia el servidor para guardar");
     }
     const submit = document.getElementById("wish-submit-btn");
-    if (submit) submit.disabled = !useWishJson || !wishFileLoaded;
+    if (submit) submit.disabled = wishSaving || !useWishJson || !wishFileLoaded;
     if (wishBannerCount) {
       wishBannerCount.textContent = `${wishes.length} ${wishes.length === 1 ? "deseo" : "deseos"}`;
     }
@@ -833,29 +849,47 @@
   }
 
   async function addWish(text) {
+    if (wishSaving) return;
     const cleanText = String(text || "").trim();
     if (!cleanText) {
+      showWishFeedback("Escribe un deseo antes de guardar.", true);
       wishInput.focus();
       return;
     }
     if (!useWishJson || !wishFileLoaded) {
-      showToast("Inicia el servidor para guardar en deseos.json");
+      showWishFeedback(wishLoadError || "No hay conexión con el servidor de deseos.", true);
       return;
     }
     const submit = document.getElementById("wish-submit-btn");
-    submit.disabled = true;
-    try {
-      await postJsonWish({
+    if (!pendingWish || pendingWish.text !== cleanText) {
+      pendingWish = {
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
         text: cleanText,
         createdAt: new Date().toISOString()
-      });
+      };
+    }
+    wishSaving = true;
+    submit.disabled = true;
+    submit.textContent = "Guardando…";
+    wishInput.readOnly = true;
+    showWishFeedback("Guardando tu deseo…");
+    try {
+      const saved = await postJsonWish(pendingWish);
+      wishes = [saved, ...wishes.filter((wish) => wish.id !== saved.id)];
+      pendingWish = null;
       wishForm.reset();
+      renderWishlist();
+      showWishFeedback("Deseo guardado correctamente.");
       await reloadWishes();
-          showToast("Deseo guardado en deseos.json");
     } catch (error) {
-      showToast(error.message || "No se pudo guardar el deseo en el archivo");
+      const message = error.name === "AbortError" || error instanceof TypeError
+        ? "No se pudo confirmar el guardado. Reintenta; el mismo deseo no se duplicará."
+        : (error.message || "No se pudo guardar el deseo.");
+      showWishFeedback(message, true);
     } finally {
+      wishSaving = false;
+      wishInput.readOnly = false;
+      submit.textContent = "Guardar deseo";
       submit.disabled = !useWishJson || !wishFileLoaded;
     }
   }
