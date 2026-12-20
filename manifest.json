@@ -1,0 +1,19 @@
+{
+  "name": "Nuestro Calendario de Amor",
+  "short_name": "Nuestro Amor",
+  "description": "Un calendario de amor bajo las estrellas · Del 25 de diciembre al 6 de enero + 25 de marzo de 2028.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#061514",
+  "theme_color": "#071A19",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
