@@ -4,6 +4,7 @@
   const config = window.CALENDAR_CONFIG;
   const days = window.CALENDAR_DAYS;
   const specialDay = window.SPECIAL_DAY;
+  const loveNotes = Array.isArray(window.LOVE_NOTES) ? window.LOVE_NOTES : [];
 
   const STORAGE_KEYS = {
     unlocked: "love_calendar_unlocked_v1",
@@ -26,6 +27,13 @@
   const relockBtn = document.getElementById("relock-btn");
 
   const videoBtn = document.getElementById("open-video-btn");
+  const todayGreetingEl = document.getElementById("today-greeting");
+  const openNoteBtn = document.getElementById("open-note-btn");
+  const noteModal = document.getElementById("note-modal");
+  const noteModalContent = document.getElementById("note-modal-content");
+  const noteArabicEl = document.getElementById("note-arabic");
+  const noteTextEl = document.getElementById("note-text");
+  const nextNoteBtn = document.getElementById("next-note-btn");
   const videoBadgeEl = document.getElementById("video-badge");
   const videoTitleEl = document.getElementById("video-title");
   const videoSubtitleEl = document.getElementById("video-subtitle");
@@ -72,6 +80,9 @@
   let activeLockedModalItem = null;
   let activeUnlockedItem = null;
   let lastUnlockedSignature = "";
+  let lastNoteIndex = -1;
+  let touchStartX = null;
+  let touchStartY = null;
   let openedDaysSet = loadIdSet(STORAGE_KEYS.openedDays);
   let favoriteDaysSet = loadIdSet(STORAGE_KEYS.favoriteDays);
 
@@ -395,7 +406,26 @@
       renderCalendar();
     }
 
-    // 1. Next unlock countdown banner
+    // 1. Live today pill greeting
+    if (todayGreetingEl) {
+      const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+      const dateLabel = `${now.getDate()} de ${MONTHS[now.getMonth()]}`;
+      const unlockedNights = days.filter((d) => isItemUnlocked(d, now)).length;
+      if (unlockedNights === 0) {
+        const parts = getTimeParts(parseUnlockDate(days[0]).getTime() - now.getTime());
+        if (parts.days >= 1) {
+          todayGreetingEl.textContent = `${dateLabel} · Falta${parts.days === 1 ? "" : "n"} ${parts.days} ${parts.days === 1 ? "día" : "días"}`;
+        } else {
+          todayGreetingEl.textContent = `${dateLabel} · ¡Empieza hoy a las ${formatItemUnlockTime(days[0])} h!`;
+        }
+      } else if (unlockedNights < days.length) {
+        todayGreetingEl.textContent = `${dateLabel} · ${unlockedNights} de ${days.length} noches abiertas`;
+      } else {
+        todayGreetingEl.textContent = `${dateLabel} · Las 13 noches están abiertas`;
+      }
+    }
+
+    // 2. Next unlock countdown banner
     const nextLockedDay = days.find((d) => !isItemUnlocked(d, now));
     if (nextLockedDay) {
       const target = parseUnlockDate(nextLockedDay);
@@ -493,6 +523,42 @@
 
   function closeAllModals() {
     document.querySelectorAll(".modal-backdrop.is-open").forEach(closeModal);
+  }
+
+  function pickRandomLoveNote() {
+    if (loveNotes.length === 0) return { arabic: "", text: "Te quiero hoy, mañana e Inshallah siempre." };
+    if (loveNotes.length === 1) return loveNotes[0];
+    let idx = Math.floor(Math.random() * loveNotes.length);
+    if (idx === lastNoteIndex) {
+      idx = (idx + 1) % loveNotes.length;
+    }
+    lastNoteIndex = idx;
+    return loveNotes[idx];
+  }
+
+  function showLoveNote(animate = false) {
+    const note = pickRandomLoveNote();
+    const apply = () => {
+      noteArabicEl.textContent = note.arabic || "";
+      noteArabicEl.style.display = note.arabic ? "block" : "none";
+      noteTextEl.textContent = note.text;
+    };
+    if (!animate) {
+      apply();
+      return;
+    }
+    noteModalContent.classList.add("is-swapping");
+    setTimeout(() => {
+      apply();
+      noteModalContent.classList.remove("is-swapping");
+    }, 180);
+  }
+
+  function openNoteModal() {
+    tapHaptic(10);
+    showLoveNote(false);
+    openModal(noteModal);
+    triggerSparkleBurst(window.innerWidth / 2, window.innerHeight * 0.48, 12);
   }
 
   function openVideoModal() {
@@ -598,6 +664,7 @@
       dayModalTitle.textContent = item.title || item.fullDateLabel;
 
       const sections = [];
+      sections.push(`<div class="seal-medallion" aria-hidden="true">${ICONS.crescent}</div>`);
       if (item.arabicPhrase) {
         sections.push(`<div class="day-arabic-phrase" lang="ar" dir="rtl">${escapeHtml(item.arabicPhrase)}</div>`);
       }
@@ -662,6 +729,42 @@
     });
 
     videoBtn.addEventListener("click", openVideoModal);
+
+    if (openNoteBtn) openNoteBtn.addEventListener("click", openNoteModal);
+    if (nextNoteBtn) {
+      nextNoteBtn.addEventListener("click", () => {
+        tapHaptic(8);
+        showLoveNote(true);
+        const r = nextNoteBtn.getBoundingClientRect();
+        triggerSparkleBurst(r.left + r.width / 2, r.top + r.height / 2, 10);
+      });
+    }
+
+    // Touch swipe left/right inside unlocked day modal
+    const dayModalSheet = dayModal.querySelector(".modal-sheet");
+    if (dayModalSheet) {
+      dayModalSheet.addEventListener("touchstart", (e) => {
+        if (!activeUnlockedItem || activeUnlockedItem.id === specialDay.id) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+      dayModalSheet.addEventListener("touchend", (e) => {
+        if (touchStartX === null || touchStartY === null || !activeUnlockedItem) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        touchStartX = null;
+        touchStartY = null;
+        if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+        const idx = days.findIndex((d) => d.id === activeUnlockedItem.id);
+        if (dx < 0 && idx >= 0 && idx < days.length - 1 && isItemUnlocked(days[idx + 1])) {
+          tapHaptic(8);
+          openDayModal(days[idx + 1]);
+        } else if (dx > 0 && idx > 0 && isItemUnlocked(days[idx - 1])) {
+          tapHaptic(8);
+          openDayModal(days[idx - 1]);
+        }
+      }, { passive: true });
+    }
 
     replayVideoBtn.addEventListener("click", () => {
       if (!specialVideo) return;

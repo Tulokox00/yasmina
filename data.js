@@ -288,3 +288,50 @@ window.SPECIAL_DAY = {
   audio: null,
   filled: false
 };
+
+/**
+ * Mensajes para el botón "¿Me echas de menos?".
+ * Puedes añadir, cambiar o borrar los que quieras.
+ */
+window.LOVE_NOTES = [
+  {
+    arabic: "الحمد لله",
+    text: "Cada día le doy gracias a Allah por haberte puesto en mi camino. Eres lo más bonito que me ha pasado."
+  },
+  {
+    arabic: "إن شاء الله",
+    text: "No importa la distancia ni las horas: en cada du'a estás tú, y cada futuro que imagino empieza contigo."
+  },
+  {
+    arabic: "ما شاء الله",
+    text: "Tienes la sonrisa más bonita que he visto en mi vida. Ojalá nunca me falte tu luz."
+  },
+  {
+    arabic: "بِسْمِ اللَّهِ",
+    text: "Desde 2025 cada capítulo de mi vida lleva tu nombre. Qué suerte la mía haberte conocido."
+  },
+  {
+    arabic: "",
+    text: "Si estás leyendo esto porque me echas de menos, recuerda que yo estoy pensando en ti justo ahora."
+  },
+  {
+    arabic: "الحمد لله على وجودك",
+    text: "Eres mi paz en los días difíciles y mi alegría en los días buenos. Gracias por existir."
+  },
+  {
+    arabic: "",
+    text: "Prometo cuidarte, respetarte y quererte bonito, siempre con la intención limpia y el corazón lleno de ti."
+  },
+  {
+    arabic: "إن شاء الله",
+    text: "Cuando llegue el 25 de marzo de 2028 miraremos atrás y sonreiremos por todo lo que construimos juntos."
+  },
+  {
+    arabic: "",
+    text: "No hace falta un motivo especial para recordártelo: te quiero más de lo que caben en todas las noches de este calendario."
+  },
+  {
+    arabic: "ما شاء الله",
+    text: "Me encanta cómo eres, cómo hablas, cómo ríes y cómo haces que cualquier momento normal se vuelva inolvidable."
+  }
+];

@@ -193,9 +193,10 @@
           <p class="arabic-flourish hero__arabic" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمٰنِ الرَّحِيمِ</p>
           <h2 class="hero__title">13 Noches <span>y Una Promesa</span></h2>
           <p class="hero__subtitle">Del 25 de diciembre al 6 de enero.<br>Cada día se desbloquea a las <strong>20:00 h</strong>.</p>
+          <div class="today-pill" id="today-greeting"></div>
           <div class="hero__since">
             <span></span>
-            <p>Desde 2025 · Un nuevo capítulo cada noche</p>
+            <p>Desde 2025 · Cada noche contigo</p>
             <span></span>
           </div>
         </div>
@@ -204,6 +205,7 @@
         <button type="button" id="open-video-btn" class="video-banner" aria-label="Ver nuestro vídeo especial">
           <div class="video-banner__sheen" aria-hidden="true"></div>
           <div class="video-banner__play" aria-hidden="true">
+            <span class="play-ring"></span>
             <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
               <path d="M8 5.5v13l11-6.5L8 5.5Z"/>
             </svg>
@@ -321,6 +323,22 @@
           </div>
         </button>
 
+        <!-- Interactive Love Note Card ("¿Me echas de menos?") -->
+        <button type="button" id="open-note-btn" class="note-banner" aria-label="Abrir un mensaje de amor al azar">
+          <div class="note-banner__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+              <path d="M12 2l2.6 6.4L21 11l-6.4 2.6L12 20l-2.6-6.4L3 11l6.4-2.6L12 2Z"/>
+            </svg>
+          </div>
+          <div class="note-banner__text">
+            <strong>¿Me echas de menos?</strong>
+            <span>Toca aquí para leer un mensaje para ti</span>
+          </div>
+          <svg class="note-banner__chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m9 18 6-6-6-6"/>
+          </svg>
+        </button>
+
         <footer class="calendar-footer">
           <p class="arabic-flourish footer-arabic" lang="ar" dir="rtl">الحمد لله</p>
           <p>Desde 2025, contigo en cada paso · Inshallah para siempre</p>
@@ -397,6 +415,41 @@
         <button type="button" class="nav-btn" id="next-day-btn" aria-label="Siguiente noche">
           <span>Siguiente</span>
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: LOVE NOTE ("¿ME ECHAS DE MENOS?") ==================== -->
+  <div class="modal-backdrop" id="note-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="note-modal-title">
+    <div class="modal-sheet modal-sheet--note">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">Un pequeño recordatorio</span>
+          <h3 class="modal-title" id="note-modal-title">Para ti, mi amor</h3>
+        </div>
+        <button type="button" class="close-btn" data-close-modal="note-modal" aria-label="Cerrar mensaje">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="note-modal-content" id="note-modal-content">
+        <div class="seal-medallion" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+            <path d="M15.8 3.2A8.5 8.5 0 1 0 20.8 16a7 7 0 0 1-5-12.8Z"/>
+          </svg>
+        </div>
+        <p class="day-arabic-phrase" id="note-arabic" lang="ar" dir="rtl"></p>
+        <div class="day-message-card" id="note-text"></div>
+      </div>
+      <div class="video-actions">
+        <button type="button" id="next-note-btn" class="ghost-btn ghost-btn--gold">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+            <path d="M12 2l2.6 6.4L21 11l-6.4 2.6L12 20l-2.6-6.4L3 11l6.4-2.6L12 2Z"/>
+          </svg>
+          <span>Otro mensaje</span>
         </button>
       </div>
     </div>
