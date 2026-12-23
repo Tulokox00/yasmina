@@ -171,6 +171,9 @@
       <main class="calendar-content">
         <!-- Hero -->
         <div class="hero">
+          <div class="hero__art" aria-hidden="true">
+            <img src="assets/night-arch.svg" alt="" width="180" height="150">
+          </div>
           <div class="hero__lantern hero__lantern--left" aria-hidden="true">
             <svg viewBox="0 0 28 66" fill="none">
               <line x1="14" y1="0" x2="14" y2="20" stroke="#DFBC6B" stroke-width="0.9" stroke-opacity="0.65"/>
@@ -192,7 +195,7 @@
 
           <p class="arabic-flourish hero__arabic" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمٰنِ الرَّحِيمِ</p>
           <h2 class="hero__title">13 Noches <span>y Una Promesa</span></h2>
-          <p class="hero__subtitle">Del 25 de diciembre al 6 de enero.<br>Cada día se desbloquea a las <strong>20:00 h</strong>.</p>
+          <p class="hero__subtitle">Del 25 de diciembre al 6 de enero.<br><span id="hero-unlock-schedule">Primera apertura a las <strong>11:00 h</strong> · resto a las <strong>20:00 h</strong>.</span></p>
           <div class="today-pill" id="today-greeting"></div>
           <div class="hero__since">
             <span></span>
@@ -256,10 +259,11 @@
             <h3>Calendario de Noches</h3>
             <span class="progress-pill" id="progress-pill">0 / 13 abiertas</span>
           </div>
-          <div class="progress-track" aria-hidden="true">
+          <div class="progress-track" id="calendar-progress" role="progressbar" aria-label="Noches disponibles" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
             <div class="progress-fill" id="progress-fill"></div>
           </div>
           <p class="progress-meta" id="favorites-summary"></p>
+          <p class="calendar-help">Toca una fecha para descubrir su sorpresa o consultar su hora.</p>
         </div>
 
         <!-- 13-day grid (Dec 25 -> Jan 6) -->
@@ -322,6 +326,11 @@
             </div>
           </div>
         </button>
+
+        <div class="section-heading section-heading--extras">
+          <h3>Para nosotros</h3>
+          <span class="section-heading__detail">Nuestro espacio</span>
+        </div>
 
         <!-- Wish List Highlight Card -->
         <button type="button" id="open-wishlist-btn" class="wish-banner" aria-label="Abrir la lista de deseos">

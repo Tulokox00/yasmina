@@ -2615,3 +2615,161 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* Portada y lectura del calendario */
+.hero__art { display: none; }
+#hero-unlock-schedule { color: var(--gold-light); }
+.calendar-help {
+  margin: 8px 2px 0;
+  color: var(--ivory-muted);
+  font-size: .79rem;
+  line-height: 1.5;
+}
+.section-heading--extras {
+  padding-top: 6px;
+  border-top: 1px solid var(--gold-border);
+}
+.section-heading__detail {
+  color: var(--gold);
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.progress-section .progress-track { margin-top: 10px; }
+.day-card--next {
+  border-color: var(--gold-border-strong);
+  background: linear-gradient(160deg, #244c40, #0b2722 75%);
+}
+.day-card--next::before { border-color: rgba(250,240,206,.3); }
+.wish-banner, .note-banner, .video-banner, .countdown-card {
+  box-shadow: inset 0 1px 0 rgba(250,240,206,.12), 0 8px 20px rgba(0,0,0,.2);
+}
+
+@media (min-width: 760px) {
+  .section-heading--extras { grid-column: 1 / -1; margin-top: 6px; }
+}
+
+@media (max-width: 519px), (pointer: coarse) and (max-width: 1024px) {
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 14px 14px 20px;
+    border: 1px solid var(--gold-border);
+    border-radius: 25px;
+    background:
+      radial-gradient(ellipse at 50% 12%, rgba(223,188,107,.18), transparent 49%),
+      radial-gradient(circle at 12% 25%, rgba(250,240,206,.7) 0 1px, transparent 1.7px),
+      radial-gradient(circle at 88% 18%, rgba(250,240,206,.55) 0 1px, transparent 1.7px),
+      radial-gradient(circle at 79% 38%, rgba(250,240,206,.4) 0 1px, transparent 1.7px),
+      linear-gradient(155deg, #173b32, #08221d 70%);
+    box-shadow: 0 14px 28px rgba(0,0,0,.25), inset 0 1px 0 rgba(250,240,206,.15);
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 1px solid rgba(223,188,107,.13);
+    border-radius: 20px;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .hero__art { display: block; margin: 0 auto 2px; width: 144px; height: 120px; }
+  .hero__art img { display: block; width: 100%; height: 100%; }
+  .hero__lantern { display: none; }
+  .hero__title { font-size: clamp(2.2rem, 9.5vw, 2.8rem); line-height: .98; }
+  .hero__arabic { margin-bottom: 5px; font-size: 1.05rem; }
+  .hero__subtitle { margin-top: 12px; line-height: 1.55; }
+  .hero__since { margin-top: 13px; }
+  .today-pill { margin-top: 12px; background: rgba(5,19,18,.5); }
+  .calendar-content { gap: 18px; }
+  .countdown-card { padding: 17px 12px 15px; border-radius: 21px; }
+  .countdown-card__target { font-size: 1.28rem; margin-bottom: 12px; }
+  .countdown-grid { gap: 5px; }
+  .cd-box { padding: 9px 3px 8px; border-radius: 12px; }
+  .cd-num { font-size: 1.8rem; }
+  .cd-unit { color: var(--ivory-muted); }
+  .section-heading h3 { font-size: 1.4rem; }
+  .progress-section { padding-top: 2px; }
+  .progress-pill { background: rgba(223,188,107,.17); }
+  .days-grid { gap: 11px; }
+  .day-card { border-radius: 52px 52px 18px 18px; }
+  .day-card::before { inset: 5px; border-radius: 47px 47px 14px 14px; }
+  .day-card--last { border-radius: 20px; }
+  .day-card--last::before { border-radius: 15px; }
+  .day-card__num { font-size: 2.45rem; }
+  .day-card__status { color: var(--ivory-muted); }
+  .day-card--next .day-card__status, .day-card--unlocked .day-card__status { color: var(--gold-light); }
+  .section-heading--special { padding-top: 4px; }
+  .special-card__inner { padding: 16px 10px; }
+  .section-heading--extras { padding-top: 14px; }
+  .wish-banner, .note-banner, .video-banner { border-radius: 19px; }
+  .bottom-dock {
+    background: rgba(8,28,25,.96);
+    border-color: rgba(223,188,107,.38);
+    box-shadow: 0 8px 28px rgba(0,0,0,.5), inset 0 1px 0 rgba(250,240,206,.12);
+  }
+  .dock-btn.is-active { background: rgba(223,188,107,.2); }
+  .modal-sheet { background-color: #0b2621; }
+  .wish-form { padding: 13px; }
+  .wish-submit-btn { min-height: 48px; }
+  .wish-save-feedback { padding: 2px 1px; }
+}
+
+/* Detalles de lectura y navegación */
+.topbar__brand { letter-spacing: .01em; }
+.topbar__icon { flex-shrink: 0; }
+.lock-card {
+  background:
+    radial-gradient(ellipse at 50% 5%, rgba(223,188,107,.13), transparent 42%),
+    linear-gradient(170deg, #12372e, #071b17 78%);
+}
+.key-btn {
+  box-shadow: inset 0 1px 0 rgba(250,240,206,.1), 0 3px 8px rgba(0,0,0,.15);
+}
+.special-card__inner {
+  background: radial-gradient(ellipse at 50% 0%, rgba(223,188,107,.12), transparent 62%);
+}
+.modal-title { letter-spacing: -.015em; }
+.modal-sheet {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(223,188,107,.14), transparent 34%),
+    linear-gradient(180deg, #10332a, #071b17);
+}
+.day-card__time { color: var(--ivory-muted); }
+.wish-input:focus { outline: none; }
+.wish-input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.simple-wish { border-left: 3px solid var(--gold); }
+
+@media (max-width: 519px), (pointer: coarse) and (max-width: 1024px) {
+  .topbar {
+    background: rgba(5, 23, 19, .94);
+    border-bottom-color: rgba(223,188,107,.24);
+  }
+  .topbar__brand { font-size: 1.28rem; }
+  .topbar__icon { width: 22px; height: 22px; }
+  .calendar-content {
+    padding-left: calc(14px + var(--safe-left));
+    padding-right: calc(14px + var(--safe-right));
+  }
+  .hero__subtitle { font-size: .88rem; }
+  .hero__since p { font-size: .64rem; }
+  .hero__since span { width: 20px; }
+  .section-heading { gap: 8px; }
+  .section-heading__detail { font-size: .62rem; }
+  .calendar-help { font-size: .8rem; }
+  .day-card__month { font-size: .72rem; }
+  .day-card__time { font-size: .78rem; }
+  .day-card__status { font-size: .8rem; }
+  .day-card--unlocked {
+    background: linear-gradient(155deg, #355745, #102d23 75%);
+  }
+  .day-card:active, .dock-btn:active, .key-btn:active {
+    transform: scale(.97);
+  }
+  .dock-btn { color: var(--ivory-muted); }
+  .dock-btn.is-active { color: var(--gold-light); }
+  .wish-form textarea { min-height: 100px; }
+  .wish-storage-status { font-size: .8rem; line-height: 1.45; }
+}

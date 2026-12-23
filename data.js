@@ -40,6 +40,8 @@ window.CALENDAR_DAYS = [
     dayNumber: "25",
     monthLabel: "DIC",
     fullDateLabel: "25 de diciembre de 2026",
+    unlockHour: 11,
+    unlockMinute: 0,
     symbol: "lantern",
     tag: "Cita especial",
     detailBadge: "Te recojo a las 17:00",

@@ -410,6 +410,7 @@
     progressPill.textContent = `${unlockedCount} / ${days.length} abiertas`;
     const pct = Math.round((unlockedCount / days.length) * 100);
     progressFill.style.width = `${pct}%`;
+    document.getElementById("calendar-progress")?.setAttribute("aria-valuenow", String(pct));
 
     const favCount = days.filter((d) => favoriteDaysSet.has(d.id)).length;
     favoritesSummary.textContent = favCount > 0
@@ -1074,6 +1075,10 @@
     }
 
     passwordHintEl.textContent = config.passwordHint;
+    const schedule = document.getElementById("hero-unlock-schedule");
+    if (schedule && days.length) {
+      schedule.textContent = `Primera apertura a las ${formatItemUnlockTime(days[0])} h · resto a las ${pad2(config.unlockHour)}:${pad2(config.unlockMinute)} h.`;
+    }
     videoBadgeEl.textContent = config.alwaysVideo.badge;
     videoTitleEl.textContent = config.alwaysVideo.title;
     videoSubtitleEl.textContent = config.alwaysVideo.subtitle;
