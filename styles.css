@@ -2449,7 +2449,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     border: 1px solid var(--gold-border);
     border-radius: 28px;
     background:
-      url("assets/night-arch.svg") right 5% center / auto 88% no-repeat,
+      url("assets/winter-night.svg") right 5% center / auto 88% no-repeat,
       radial-gradient(ellipse at 82% 45%, rgba(223,188,107,.13), transparent 44%),
       linear-gradient(120deg, #143a32, #08221e 72%);
     overflow: hidden;
@@ -2772,4 +2772,60 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .dock-btn.is-active { color: var(--gold-light); }
   .wish-form textarea { min-height: 100px; }
   .wish-storage-status { font-size: .8rem; line-height: 1.45; }
+}
+
+/* Acceso al calendario desde la portada */
+.hero__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 42px;
+  margin-top: 16px;
+  padding: 8px 17px;
+  border: 1px solid rgba(223,188,107,.46);
+  border-radius: 999px;
+  background: rgba(223,188,107,.13);
+  color: var(--gold-light);
+  font-size: .82rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.hero__link span { font-size: 1.1rem; line-height: 1; }
+#calendar-section { scroll-margin-top: calc(80px + var(--safe-top)); }
+.progress-section {
+  padding: 14px 14px 12px;
+  border: 1px solid rgba(223,188,107,.18);
+  border-radius: 19px;
+  background: linear-gradient(120deg, rgba(20,56,46,.7), rgba(7,25,21,.55));
+}
+.progress-section .section-heading { padding: 0; gap: 8px; }
+.progress-section .progress-track { height: 7px; }
+.calendar-help { margin: 8px 0 0; }
+.day-card--unlocked { box-shadow: inset 0 1px 0 rgba(250,240,206,.17), 0 9px 22px rgba(0,0,0,.24); }
+.day-card--next .next-pill { background: #d7b76b; color: #17251b; border-color: #efda9c; }
+.hero__art { pointer-events: none; }
+
+@media (min-width: 520px) and (max-width: 759px) {
+  .hero__art { display: block; width: 180px; height: 125px; margin: 0 auto 6px; }
+  .hero__art img { width: 100%; height: 100%; }
+}
+@media (max-width: 519px), (pointer: coarse) and (max-width: 1024px) {
+  .hero__art { width: 184px; height: 128px; }
+  .hero__link { margin-top: 12px; min-height: 44px; }
+  .progress-section { padding: 12px 10px 11px; }
+  .progress-section .section-heading h3 { font-size: 1.28rem; }
+  .progress-section .progress-pill { font-size: .66rem; }
+  .countdown-card {
+    background: linear-gradient(145deg, #173b30, #0b251e);
+    border-color: rgba(223,188,107,.3);
+  }
+  .countdown-card__label { font-size: .72rem; }
+  .day-card { min-height: 154px; }
+  .day-card--last { min-height: 104px; }
+  .day-card__time { max-width: 100%; }
+  .section-heading__detail { letter-spacing: .05em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
 }

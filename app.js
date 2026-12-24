@@ -367,7 +367,7 @@
       const iconSvg = unlocked ? (ICONS[day.symbol] || ICONS.crescent) : ICONS.lock;
       const statusText = unlocked
         ? (isOpened ? "Abierta · Ver" : "Toca para abrir")
-        : (isNext ? "Próxima noche" : "Bloqueado");
+        : (isNext ? "Próxima apertura" : "Bloqueado");
       const subText = unlocked
         ? (day.tag || day.title || "Sorpresa")
         : `${timeStr} h`;
@@ -443,9 +443,9 @@
           todayGreetingEl.textContent = `${dateLabel} · ¡Empieza hoy a las ${formatItemUnlockTime(days[0])} h!`;
         }
       } else if (unlockedNights < days.length) {
-        todayGreetingEl.textContent = `${dateLabel} · ${unlockedNights} de ${days.length} noches abiertas`;
+        todayGreetingEl.textContent = `${dateLabel} · ${unlockedNights} de ${days.length} sorpresas abiertas`;
       } else {
-        todayGreetingEl.textContent = `${dateLabel} · Las 13 noches están abiertas`;
+        todayGreetingEl.textContent = `${dateLabel} · Todas las sorpresas están abiertas`;
       }
     }
 
@@ -454,7 +454,7 @@
     if (nextLockedDay) {
       const target = parseUnlockDate(nextLockedDay);
       const parts = getTimeParts(target.getTime() - now.getTime());
-      nextCountdownLabel.textContent = "Próxima noche en desbloquearse";
+      nextCountdownLabel.textContent = "Próxima apertura";
       nextCountdownTarget.textContent = `${nextLockedDay.fullDateLabel} · ${formatItemUnlockTime(nextLockedDay)} h`;
       cdDays.textContent = pad2(parts.days);
       cdHours.textContent = pad2(parts.hours);
@@ -463,7 +463,7 @@
     } else if (!isItemUnlocked(specialDay, now)) {
       const target = parseUnlockDate(specialDay);
       const parts = getTimeParts(target.getTime() - now.getTime());
-      nextCountdownLabel.textContent = "¡Las 13 noches están abiertas!";
+      nextCountdownLabel.textContent = "¡Todas las sorpresas están abiertas!";
       nextCountdownTarget.textContent = `Siguiente promesa: ${specialDay.displayDate}`;
       cdDays.textContent = String(parts.days);
       cdHours.textContent = pad2(parts.hours);
@@ -471,7 +471,7 @@
       cdSecs.textContent = pad2(parts.secs);
     } else {
       nextCountdownLabel.textContent = "Calendario completo";
-      nextCountdownTarget.textContent = "Todas las noches y nuestra promesa están abiertas";
+      nextCountdownTarget.textContent = "Todas las sorpresas y nuestra promesa están abiertas";
       cdDays.textContent = "00";
       cdHours.textContent = "00";
       cdMins.textContent = "00";
@@ -520,10 +520,15 @@
   }
 
   // ==================== MODALS ====================
+  const modalReturnFocus = new WeakMap();
+
   function openModal(modalEl) {
+    const wasOpen = modalEl.classList.contains("is-open");
+    if (!wasOpen) modalReturnFocus.set(modalEl, document.activeElement);
     modalEl.classList.add("is-open");
     modalEl.setAttribute("aria-hidden", "false");
     document.body.classList.add("modal-open");
+    if (!wasOpen) modalEl.querySelector(".close-btn")?.focus({ preventScroll: true });
   }
 
   function closeModal(modalEl) {
@@ -544,6 +549,9 @@
       document.body.classList.remove("modal-open");
       setDockActive("calendar");
     }
+    const previousFocus = modalReturnFocus.get(modalEl);
+    if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
+    modalReturnFocus.delete(modalEl);
   }
 
   function closeAllModals() {
@@ -924,6 +932,25 @@
         closeAllModals();
         return;
       }
+      if (e.key === "Tab") {
+        const modal = document.querySelector(".modal-backdrop.is-open");
+        if (modal) {
+          const focusable = Array.from(modal.querySelectorAll("button:not(:disabled), a[href], input:not(:disabled), textarea:not(:disabled), video[controls], audio[controls]"))
+            .filter((element) => element.getClientRects().length > 0);
+          if (focusable.length) {
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (e.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) {
+              e.preventDefault();
+              last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+              e.preventDefault();
+              first.focus();
+            }
+          }
+          return;
+        }
+      }
       if (!lockScreen.classList.contains("is-active")) return;
       if (/^[0-9]$/.test(e.key)) handleDigit(e.key);
       else if (e.key === "Backspace") handleBackspace();
@@ -1076,6 +1103,11 @@
 
     passwordHintEl.textContent = config.passwordHint;
     const schedule = document.getElementById("hero-unlock-schedule");
+    const dateRange = document.getElementById("hero-date-range");
+    if (dateRange && days.length) {
+      const formatDate = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long" });
+      dateRange.textContent = `Del ${formatDate.format(parseUnlockDate(days[0]))} al ${formatDate.format(parseUnlockDate(days[days.length - 1]))}.`;
+    }
     if (schedule && days.length) {
       schedule.textContent = `Primera apertura a las ${formatItemUnlockTime(days[0])} h · resto a las ${pad2(config.unlockHour)}:${pad2(config.unlockMinute)} h.`;
     }
