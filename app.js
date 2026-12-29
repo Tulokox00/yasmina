@@ -143,12 +143,17 @@
   }
 
   function parseUnlockDate(item) {
+    if (item.unlockAt) {
+      const absolute = new Date(item.unlockAt);
+      if (!Number.isNaN(absolute.getTime())) return absolute;
+    }
     const [year, month, day] = item.date.split("-").map(Number);
     return new Date(year, month - 1, day, getItemUnlockHour(item), getItemUnlockMinute(item), 0, 0);
   }
 
   function formatItemUnlockTime(item) {
-    return `${pad2(getItemUnlockHour(item))}:${pad2(getItemUnlockMinute(item))}`;
+    const date = parseUnlockDate(item);
+    return `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
   }
 
   function isItemUnlocked(item, now = new Date()) {
@@ -1109,7 +1114,14 @@
       dateRange.textContent = `Del ${formatDate.format(parseUnlockDate(days[0]))} al ${formatDate.format(parseUnlockDate(days[days.length - 1]))}.`;
     }
     if (schedule && days.length) {
-      schedule.textContent = `Primera apertura a las ${formatItemUnlockTime(days[0])} h · resto a las ${pad2(config.unlockHour)}:${pad2(config.unlockMinute)} h.`;
+      const defaultTime = `${pad2(config.unlockHour)}:${pad2(config.unlockMinute)}`;
+      const exceptions = days.filter((day) => formatItemUnlockTime(day) !== defaultTime);
+      schedule.textContent = `Cada sorpresa se abre a las ${defaultTime} h.`;
+      if (exceptions.length) {
+        schedule.textContent += " " + exceptions
+          .map((day) => `El ${day.fullDateLabel}, a las ${formatItemUnlockTime(day)} h.`)
+          .join(" ");
+      }
     }
     videoBadgeEl.textContent = config.alwaysVideo.badge;
     videoTitleEl.textContent = config.alwaysVideo.title;

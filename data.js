@@ -4,8 +4,8 @@
  * Para completar un nuevo día, edita `title`, `message`, `arabicPhrase`,
  * `detailBadge`, `quote`, `image`, `video` o `audio`, y cambia `filled: true`.
  *
- * Cada día se desbloquea a las `unlockHour`:`unlockMinute` (20:00 h por defecto).
- * Si algún día concreto necesita otra hora, añade `unlockHour: 12, unlockMinute: 0`
+ * Cada día se desbloquea a las `unlockHour`:`unlockMinute` (12:00 h por defecto).
+ * Si algún día concreto necesita otra hora, añade `unlockHour: 16, unlockMinute: 0`
  * dentro de ese día.
  *
  * Para previsualizar todos los días abiertos mientras editas, cambia
@@ -17,7 +17,7 @@ window.CALENDAR_CONFIG = {
   passwordHint: "¿En qué año nos conocimos?",
 
   // Hora diaria de desbloqueo por defecto (formato 24h, hora local del iPhone)
-  unlockHour: 20,
+  unlockHour: 12,
   unlockMinute: 0,
 
   // Vídeo siempre disponible desde el botón principal
@@ -41,8 +41,6 @@ window.CALENDAR_DAYS = [
     dayNumber: "24",
     monthLabel: "DIC",
     fullDateLabel: "24 de diciembre de 2026",
-    unlockHour: 16,
-    unlockMinute: 0,
     symbol: "lantern",
     tag: "Sorpresa de hoy",
     detailBadge: "",
@@ -74,62 +72,9 @@ window.CALENDAR_DAYS = [
     filled: true
   },
   {
-    id: "2026-12-27",
-    date: "2026-12-27",
-    dayNumber: "27",
-    monthLabel: "DIC",
-    fullDateLabel: "27 de diciembre de 2026",
-    symbol: "star",
-    tag: "",
-    detailBadge: "",
-    arabicPhrase: "",
-    title: "Noche 3",
-    message: "Aquí guardaremos un recuerdo o un mensaje especial para ti.",
-    quote: "",
-    image: null,
-    video: null,
-    audio: null,
-    filled: false
-  },
-  {
-    id: "2026-12-28",
-    date: "2026-12-28",
-    dayNumber: "28",
-    monthLabel: "DIC",
-    fullDateLabel: "28 de diciembre de 2026",
-    symbol: "crescent",
-    tag: "",
-    detailBadge: "",
-    arabicPhrase: "",
-    title: "Noche 4",
-    message: "Una sorpresa preparada con todo el corazón.",
-    quote: "",
-    image: null,
-    video: null,
-    audio: null,
-    filled: false
-  },
-  {
-    id: "2026-12-29",
-    date: "2026-12-29",
-    dayNumber: "29",
-    monthLabel: "DIC",
-    fullDateLabel: "29 de diciembre de 2026",
-    symbol: "lantern",
-    tag: "",
-    detailBadge: "",
-    arabicPhrase: "",
-    title: "Noche 5",
-    message: "Un pequeño rincón más de nuestra historia.",
-    quote: "",
-    image: null,
-    video: null,
-    audio: null,
-    filled: false
-  },
-  {
     id: "2026-12-30",
     date: "2026-12-30",
+    unlockAt: "2026-12-30T00:42:25+01:00",
     dayNumber: "30",
     monthLabel: "DIC",
     fullDateLabel: "30 de diciembre de 2026",
@@ -137,7 +82,7 @@ window.CALENDAR_DAYS = [
     tag: "",
     detailBadge: "",
     arabicPhrase: "",
-    title: "Noche 6",
+    title: "Noche 3",
     message: "Próximamente completaremos esta noche tan especial.",
     quote: "",
     image: null,
@@ -155,7 +100,7 @@ window.CALENDAR_DAYS = [
     tag: "",
     detailBadge: "",
     arabicPhrase: "الحمد لله",
-    title: "Noche 7 · Fin de Año",
+    title: "Noche 4 · Fin de Año",
     message: "Despidiendo el año con gratitud por habernos encontrado.",
     quote: "",
     image: null,
@@ -173,7 +118,7 @@ window.CALENDAR_DAYS = [
     tag: "",
     detailBadge: "",
     arabicPhrase: "إن شاء الله",
-    title: "Noche 8 · Nuevo Año",
+    title: "Noche 5 · Nuevo Año",
     message: "Un nuevo año que empieza contigo, Inshallah.",
     quote: "",
     image: null,
@@ -191,7 +136,7 @@ window.CALENDAR_DAYS = [
     tag: "",
     detailBadge: "",
     arabicPhrase: "",
-    title: "Noche 9",
+    title: "Noche 6",
     message: "Una carta o sorpresa especial que iremos completando.",
     quote: "",
     image: null,
@@ -209,7 +154,7 @@ window.CALENDAR_DAYS = [
     tag: "",
     detailBadge: "",
     arabicPhrase: "",
-    title: "Noche 10",
+    title: "Noche 7",
     message: "Una luz más en nuestro calendario de amor.",
     quote: "",
     image: null,
@@ -227,7 +172,7 @@ window.CALENDAR_DAYS = [
     tag: "",
     detailBadge: "",
     arabicPhrase: "",
-    title: "Noche 11",
+    title: "Noche 8",
     message: "Aquí te espera otro detalle pensado solo para ti.",
     quote: "",
     image: null,
@@ -245,7 +190,7 @@ window.CALENDAR_DAYS = [
     tag: "",
     detailBadge: "",
     arabicPhrase: "",
-    title: "Noche 12",
+    title: "Noche 9",
     message: "Ya casi llegamos al final de estas noches juntos.",
     quote: "",
     image: null,
@@ -263,7 +208,7 @@ window.CALENDAR_DAYS = [
     tag: "",
     detailBadge: "",
     arabicPhrase: "ما شاء الله",
-    title: "Noche 13 · Gran Final",
+    title: "Noche 10 · Gran Final",
     message: "La última noche de este calendario, guardada con muchísimo cariño.",
     quote: "",
     image: null,
@@ -276,6 +221,8 @@ window.CALENDAR_DAYS = [
 window.SPECIAL_DAY = {
   id: "2028-03-25",
   date: "2028-03-25",
+  unlockHour: 20,
+  unlockMinute: 0,
   badge: "Día destacado",
   displayDate: "25 de marzo de 2028",
   fullDateLabel: "25 de marzo de 2028",
@@ -307,35 +254,39 @@ window.LOVE_NOTES = [
   },
   {
     arabic: "ما شاء الله",
-    text: "Tienes la sonrisa más bonita que he visto en mi vida. Ojalá nunca me falte tu luz."
+    text: "Tienes la sonrisa más bonita que he visto en mi vida. Ojalá nunca me falte"
   },
   {
-    arabic: "بِسْمِ اللَّهِ",
-    text: "Desde 2025 cada capítulo de mi vida lleva tu nombre. Qué suerte la mía haberte conocido."
+    arabic: "",
+    text: "Te acuerdas cuando nos conocimos? Nunca pensemos llegar a tanto"
   },
   {
     arabic: "",
     text: "Si estás leyendo esto porque me echas de menos, recuerda que yo estoy pensando en ti justo ahora."
   },
   {
-    arabic: "الحمد لله على وجودك",
-    text: "Eres mi paz en los días difíciles y mi alegría en los días buenos. Gracias por existir."
+    arabic: "",
+    text: "Tu sonrisa me alegra cualquier dia malo."
   },
   {
     arabic: "",
-    text: "Prometo cuidarte, respetarte y quererte bonito, siempre con la intención limpia y el corazón lleno de ti."
-  },
-  {
-    arabic: "إن شاء الله",
-    text: "Cuando llegue el 25 de marzo de 2028 miraremos atrás y sonreiremos por todo lo que construimos juntos."
+    text: "Prometo cuidarte, respetarte y quererte, siempre con la intención limpia."
   },
   {
     arabic: "",
-    text: "No hace falta un motivo especial para recordártelo: te quiero más de lo que caben en todas las noches de este calendario."
+    text: "Ojala nuestro objetivo de casarnos y formar una familia se cumpla."
   },
   {
-    arabic: "ما شاء الله",
-    text: "Me encanta cómo eres, cómo hablas, cómo ríes y cómo haces que cualquier momento normal se vuelva inolvidable."
+    arabic: "",
+    text: "No hace falta un motivo especial para recordártelo: te amo con todo mi alma"
+  },
+  {
+    arabic: "",
+    text: "Me encanta cómo eres, cómo hablas, cómo ríes y ese es mi porque."
+  },
+  {
+    arabic: "",
+    text: "En el Yanna tu serias lo unico que pediria y tambien lo serias todo."
   }
 ];
 
