@@ -841,7 +841,8 @@
         : (useWishJson ? "Guardado en deseos.json" : "Solo lectura · inicia el servidor para guardar");
     }
     const submit = document.getElementById("wish-submit-btn");
-    if (submit) submit.disabled = wishSaving || !useWishJson || !wishFileLoaded;
+    // Un fallo al cargar la lista no debe impedir intentar guardar un deseo.
+    if (submit) submit.disabled = wishSaving;
     if (wishBannerCount) {
       wishBannerCount.textContent = `${wishes.length} ${wishes.length === 1 ? "deseo" : "deseos"}`;
     }
@@ -870,10 +871,6 @@
       wishInput.focus();
       return;
     }
-    if (!useWishJson || !wishFileLoaded) {
-      showWishFeedback(wishLoadError || "No hay conexión con el servidor de deseos.", true);
-      return;
-    }
     const submit = document.getElementById("wish-submit-btn");
     if (!pendingWish || pendingWish.text !== cleanText) {
       pendingWish = {
@@ -889,6 +886,8 @@
     showWishFeedback("Guardando tu deseo…");
     try {
       const saved = await postJsonWish(pendingWish);
+      useWishJson = true;
+      wishFileLoaded = true;
       wishes = [saved, ...wishes.filter((wish) => wish.id !== saved.id)];
       pendingWish = null;
       wishForm.reset();
@@ -904,7 +903,7 @@
       wishSaving = false;
       wishInput.readOnly = false;
       submit.textContent = "Guardar deseo";
-      submit.disabled = !useWishJson || !wishFileLoaded;
+      submit.disabled = false;
     }
   }
 

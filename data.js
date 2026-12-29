@@ -83,7 +83,7 @@ window.CALENDAR_DAYS = [
     detailBadge: "",
     arabicPhrase: "",
     title: "Preparate baby",
-    message: "A las 4 quedamos en Marconi que vamos a ir a un sitio baby.",
+    message: "A las 4 quedamos en Marconi que vamos a ir a ver el atardecer a Pinto.",
     quote: "",
     image: null,
     video: null,

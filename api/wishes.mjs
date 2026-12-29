@@ -6,16 +6,17 @@ const options = { access: "private" };
 const headers = { "Cache-Control": "no-store" };
 
 function storageError(error) {
+  const reference = crypto.randomUUID().slice(0, 8);
+  console.error(`Error al acceder a deseos.json [${reference}]`, error);
   if (!process.env.BLOB_STORE_ID && !process.env.BLOB_READ_WRITE_TOKEN) {
     return Response.json(
       { error: "Conecta el almacén Blob a este proyecto de Vercel y vuelve a desplegar." },
       { status: 503, headers }
     );
   }
-  console.error("Error al acceder a deseos.json", error);
   return Response.json(
-    { error: "No se pudo acceder a deseos.json. Revisa los registros de la función en Vercel." },
-    { status: 500, headers }
+    { error: `No se pudo guardar o leer el deseo. Inténtalo de nuevo. Referencia ${reference}.` },
+    { status: 503, headers }
   );
 }
 
@@ -25,6 +26,7 @@ async function readFile() {
   if (blob.statusCode !== 200 || !blob.stream) throw new Error("No se pudo leer el JSON");
   const wishes = await new Response(blob.stream).json();
   if (!Array.isArray(wishes)) throw new Error("Formato JSON incorrecto");
+  if (!blob.blob.etag) throw new Error("Blob sin versión para guardar de forma segura");
   return { wishes, etag: blob.blob.etag };
 }
 
@@ -66,13 +68,16 @@ export async function POST(request) {
         });
         return Response.json(wish, { status: 201, headers });
       } catch (error) {
-        if (error instanceof BlobPreconditionFailedError) continue;
+        if (error instanceof BlobPreconditionFailedError) {
+          await new Promise((resolve) => setTimeout(resolve, 50 * (attempt + 1)));
+          continue;
+        }
         // Otra petición pudo crear el archivo al mismo tiempo.
         if (!etag && (await readFile()).etag) continue;
         throw error;
       }
     }
-    return Response.json({ error: "Inténtalo de nuevo" }, { status: 409, headers });
+    return Response.json({ error: "Hay otros deseos guardándose a la vez. Inténtalo de nuevo." }, { status: 409, headers });
   } catch (error) {
     return storageError(error);
   }
