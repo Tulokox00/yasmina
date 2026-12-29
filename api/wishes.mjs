@@ -1,4 +1,4 @@
-import { get, put, BlobPreconditionFailedError } from "@vercel/blob";
+import { get, head, put, BlobNotFoundError, BlobPreconditionFailedError } from "@vercel/blob";
 import initialWishes from "../deseos.json" with { type: "json" };
 
 const pathname = "deseos.json";
@@ -22,12 +22,22 @@ function storageError(error) {
 
 async function readFile() {
   const blob = await get(pathname, { ...options, useCache: false });
-  if (!blob) return { wishes: initialWishes, etag: null };
+  if (!blob) return { wishes: initialWishes, exists: false };
   if (blob.statusCode !== 200 || !blob.stream) throw new Error("No se pudo leer el JSON");
   const wishes = await new Response(blob.stream).json();
   if (!Array.isArray(wishes)) throw new Error("Formato JSON incorrecto");
-  if (!blob.blob.etag) throw new Error("Blob sin versión para guardar de forma segura");
-  return { wishes, etag: blob.blob.etag };
+  return { wishes, exists: true };
+}
+
+async function getVersion() {
+  try {
+    const metadata = await head(pathname);
+    if (!metadata.etag) throw new Error("Blob sin versión para guardar de forma segura");
+    return metadata.etag;
+  } catch (error) {
+    if (error instanceof BlobNotFoundError) return null;
+    throw error;
+  }
 }
 
 export async function GET() {
@@ -56,7 +66,10 @@ export async function POST(request) {
   };
   try {
     for (let attempt = 0; attempt < 5; attempt++) {
-      const { wishes, etag } = await readFile();
+      // La versión para escribir procede de los metadatos de Blob.
+      const etag = await getVersion();
+      const { wishes, exists } = await readFile();
+      if (Boolean(etag) !== exists || (await getVersion()) !== etag) continue;
       const existing = wishes.find((item) => item.id === wish.id);
       if (existing) return Response.json(existing, { headers });
       try {
@@ -68,12 +81,12 @@ export async function POST(request) {
         });
         return Response.json(wish, { status: 201, headers });
       } catch (error) {
-        if (error instanceof BlobPreconditionFailedError) {
+        if (error instanceof BlobPreconditionFailedError && (await getVersion()) !== etag) {
           await new Promise((resolve) => setTimeout(resolve, 50 * (attempt + 1)));
           continue;
         }
         // Otra petición pudo crear el archivo al mismo tiempo.
-        if (!etag && (await readFile()).etag) continue;
+        if (!etag && (await readFile()).exists) continue;
         throw error;
       }
     }

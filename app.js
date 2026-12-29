@@ -293,9 +293,6 @@
       pinFeedback.classList.add("is-success");
       const rect = archEmblem.getBoundingClientRect();
       triggerSparkleBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 22);
-      try {
-        localStorage.setItem(STORAGE_KEYS.unlocked, "true");
-      } catch {}
       lockCard.classList.add("is-unlocking");
       setTimeout(() => {
         showCalendarScreen();
@@ -901,14 +898,96 @@
       showWishFeedback(message, true);
     } finally {
       wishSaving = false;
-      wishInput.readOnly = false;
       submit.textContent = "Guardar deseo";
       submit.disabled = false;
     }
   }
 
+  // ==================== CUSTOM ALHAMBRA KEYBOARD FOR WISHES ====================
+  const wishKeyboard = document.getElementById("wish-keyboard");
+  const wishInputShell = document.getElementById("wish-input-shell");
+  let wishKbShift = true; // Auto-capitalize first letter
+  let wishKbMode = "alpha"; // "alpha" | "symbols"
+
+  const WISH_KB_LAYOUTS = {
+    alpha: [
+      ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"],
+      ["a", "s", "d", "f", "g", "h", "j", "k", "l", "ñ"],
+      ["SHIFT", "z", "x", "c", "v", "b", "n", "m", "BACK"],
+      ["MODE", "SPACE", "ENTER"]
+    ],
+    symbols: [
+      ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
+      ["á", "é", "í", "ó", "ú", "¿", "?", "¡", "!", "♥"],
+      ["SHIFT", ",", ".", ":", ";", "-", "(", ")", "BACK"],
+      ["MODE", "SPACE", "ENTER"]
+    ]
+  };
+
+  function shouldAutoCapitalize(text) {
+    if (!text) return true;
+    return /[.!?¡¿\n]\s*$/.test(text);
+  }
+
+  function renderWishKeyboard() {
+    if (!wishKeyboard) return;
+    const rows = WISH_KB_LAYOUTS[wishKbMode];
+    wishKeyboard.innerHTML = rows.map((row, rowIdx) => {
+      const keysHtml = row.map((key) => {
+        if (key === "SHIFT") {
+          const isActive = wishKbMode === "alpha" && wishKbShift;
+          const label = wishKbMode === "alpha"
+            ? `<svg viewBox="0 0 24 24" width="16" height="16" fill="${isActive ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 4 13h4.5v6h7v-6H20L12 4Z"/></svg>`
+            : "…";
+          return `<button type="button" class="wkey wkey--fn ${isActive ? "is-active" : ""}" data-waction="shift" aria-label="Mayúsculas">${label}</button>`;
+        }
+        if (key === "BACK") {
+          return `<button type="button" class="wkey wkey--fn" data-waction="backspace" aria-label="Borrar"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H9l-6 6 6 6h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1Z"/><path d="m17 10-4 4m-4 0 4-4"/></svg></button>`;
+        }
+        if (key === "MODE") {
+          const txt = wishKbMode === "alpha" ? "123" : "ABC";
+          return `<button type="button" class="wkey wkey--fn wkey--wide" data-waction="mode" aria-label="Cambiar teclado">${txt}</button>`;
+        }
+        if (key === "SPACE") {
+          return `<button type="button" class="wkey wkey--space" data-wchar=" " aria-label="Espacio">espacio</button>`;
+        }
+        if (key === "ENTER") {
+          return `<button type="button" class="wkey wkey--fn wkey--wide wkey--enter" data-wchar="\n" aria-label="Salto de línea">↵</button>`;
+        }
+        const display = (wishKbMode === "alpha" && wishKbShift) ? key.toUpperCase() : key;
+        return `<button type="button" class="wkey" data-wchar="${escapeHtml(display)}">${escapeHtml(display)}</button>`;
+      }).join("");
+      return `<div class="wkb-row wkb-row--${rowIdx}">${keysHtml}</div>`;
+    }).join("");
+  }
+
+  function appendWishChar(ch) {
+    if (!wishInput || wishSaving) return;
+    if (wishInput.value.length >= 500) return;
+    wishInput.value += ch;
+    wishInput.scrollTop = wishInput.scrollHeight;
+    if (wishKbMode === "alpha") {
+      wishKbShift = shouldAutoCapitalize(wishInput.value);
+      renderWishKeyboard();
+    }
+    showWishFeedback("");
+  }
+
+  function backspaceWishChar() {
+    if (!wishInput || wishSaving || !wishInput.value.length) return;
+    wishInput.value = wishInput.value.slice(0, -1);
+    if (wishKbMode === "alpha") {
+      wishKbShift = shouldAutoCapitalize(wishInput.value);
+      renderWishKeyboard();
+    }
+  }
+
   function openWishlistModal() {
     tapHaptic(8);
+    wishKbMode = "alpha";
+    wishKbShift = shouldAutoCapitalize(wishInput ? wishInput.value : "");
+    renderWishKeyboard();
+    if (wishInputShell) wishInputShell.classList.add("is-focused");
     reloadWishes();
     openModal(wishlistModal);
   }
@@ -955,6 +1034,24 @@
           return;
         }
       }
+    // Allow physical keyboard typing when wishlist modal is open (while keeping iOS native keyboard hidden)
+      if (wishlistModal && wishlistModal.classList.contains("is-open") && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (e.key === "Backspace") {
+          e.preventDefault();
+          backspaceWishChar();
+          return;
+        }
+        if (e.key === "Enter") {
+          e.preventDefault();
+          appendWishChar("\n");
+          return;
+        }
+        if (e.key.length === 1) {
+          e.preventDefault();
+          appendWishChar(e.key);
+          return;
+        }
+      }
       if (!lockScreen.classList.contains("is-active")) return;
       if (/^[0-9]$/.test(e.key)) handleDigit(e.key);
       else if (e.key === "Backspace") handleBackspace();
@@ -993,12 +1090,41 @@
       });
     });
 
-    if (wishForm) {
-      wishForm.addEventListener("submit", (e) => {
-        e.preventDefault();
-        addWish(wishInput.value);
-      });
-    }
+      if (wishForm) {
+        wishForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          addWish(wishInput.value);
+          wishKbShift = true;
+          renderWishKeyboard();
+        });
+      }
+      if (wishKeyboard) {
+        wishKeyboard.addEventListener("click", (e) => {
+          const btn = e.target.closest("button");
+          if (!btn) return;
+          tapHaptic(6);
+          const ch = btn.dataset.wchar;
+          const action = btn.dataset.waction;
+          if (ch !== undefined) {
+            appendWishChar(ch);
+          } else if (action === "backspace") {
+            backspaceWishChar();
+          } else if (action === "shift") {
+            if (wishKbMode === "alpha") {
+              wishKbShift = !wishKbShift;
+              renderWishKeyboard();
+            }
+          } else if (action === "mode") {
+            wishKbMode = wishKbMode === "alpha" ? "symbols" : "alpha";
+            renderWishKeyboard();
+          }
+        });
+      }
+      if (wishInput) {
+        wishInput.addEventListener("click", () => {
+          if (wishInputShell) wishInputShell.classList.add("is-focused");
+        });
+      }
     if (nextNoteBtn) {
       nextNoteBtn.addEventListener("click", () => {
         tapHaptic(8);
@@ -1135,25 +1261,28 @@
 
     createStars();
     renderWishlist();
+    renderWishKeyboard();
     reloadWishes();
     bindEvents();
 
-    let alreadyUnlocked = false;
+    // Always require the password on every visit / reload
     try {
-      alreadyUnlocked = localStorage.getItem(STORAGE_KEYS.unlocked) === "true";
-    } catch {
-      alreadyUnlocked = false;
-    }
+      localStorage.removeItem(STORAGE_KEYS.unlocked);
+    } catch {}
 
     renderCalendar();
     updateCountdowns();
     setInterval(updateCountdowns, 1000);
 
-    if (alreadyUnlocked) {
-      showCalendarScreen();
-    } else {
-      showLockScreen();
-    }
+    showLockScreen();
+
+    // Also lock again if restored from browser bfcache
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) {
+        try { localStorage.removeItem(STORAGE_KEYS.unlocked); } catch {}
+        showLockScreen();
+      }
+    });
   }
 
   init();

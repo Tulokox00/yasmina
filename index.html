@@ -536,7 +536,10 @@
 
       <form id="wish-form" class="wish-form" autocomplete="off">
         <label class="wish-label" for="wish-input">Escribe tu deseo</label>
-        <textarea id="wish-input" class="wish-input" rows="3" maxlength="500" placeholder="Escribe aquí tu deseo…" required></textarea>
+        <div class="wish-input-shell" id="wish-input-shell">
+          <textarea id="wish-input" class="wish-input" rows="3" maxlength="500" placeholder="Escribe aquí tu deseo…" inputmode="none" readonly required></textarea>
+        </div>
+        <div class="wish-keyboard" id="wish-keyboard" role="group" aria-label="Teclado para escribir deseos"></div>
         <button type="submit" id="wish-submit-btn" class="wish-submit-btn">Guardar deseo</button>
         <p id="wish-save-feedback" class="wish-save-feedback" role="status" aria-live="polite"></p>
       </form>

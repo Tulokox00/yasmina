@@ -3895,3 +3895,143 @@ html, body {
 .toast {
   background: rgba(7, 21, 33, 0.96) !important;
 }
+
+/* ---------- 10. CUSTOM ALHAMBRA KEYBOARD FOR WISHES (matches lock keypad) ---------- */
+.wish-input-shell {
+  position: relative;
+  border-radius: 16px;
+}
+
+.wish-input-shell .wish-input {
+  cursor: text;
+  caret-color: transparent;
+  background: rgba(6, 17, 27, 0.72);
+  border: 1px solid rgba(224, 190, 116, 0.3);
+  border-radius: 16px;
+  min-height: 82px;
+  padding: 12px 14px;
+  color: var(--ivory);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  line-height: 1.45;
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.36);
+}
+
+.wish-input-shell.is-focused .wish-input {
+  border-color: rgba(250, 232, 184, 0.68);
+  box-shadow:
+    inset 0 2px 10px rgba(0, 0, 0, 0.36),
+    0 0 0 3px rgba(224, 190, 116, 0.14);
+}
+
+.wish-keyboard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 10px 6px 9px;
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(224, 190, 116, 0.12) 0%, transparent 70%),
+    rgba(6, 17, 27, 0.72);
+  border: 1px solid rgba(224, 190, 116, 0.24);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.wkb-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+}
+
+.wkb-row--2 {
+  padding-inline: 2px;
+}
+
+.wkey {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 36px;
+  max-width: 34px;
+  padding: 0;
+  border-radius: 12px;
+  background: radial-gradient(circle at 35% 28%, rgba(36, 76, 102, 0.58) 0%, rgba(11, 29, 43, 0.78) 100%);
+  border: 1px solid rgba(224, 190, 116, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 248, 224, 0.18), 0 4px 10px rgba(0, 0, 0, 0.28);
+  color: var(--ivory);
+  font-family: var(--font-serif);
+  font-variant-numeric: lining-nums;
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.wkey:active {
+  transform: scale(0.88);
+  background: radial-gradient(circle, rgba(224, 190, 116, 0.36) 0%, rgba(168, 128, 49, 0.24) 100%);
+  border-color: var(--gold-light);
+  box-shadow: 0 0 14px rgba(224, 190, 116, 0.34);
+}
+
+.wkey--fn {
+  flex: 1.35 1 0;
+  min-width: 38px;
+  max-width: 46px;
+  border-radius: 12px;
+  background: rgba(14, 35, 52, 0.62);
+  border-color: rgba(224, 190, 116, 0.24);
+  color: var(--gold-light);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 248, 224, 0.12);
+}
+
+.wkey--fn svg {
+  flex-shrink: 0;
+}
+
+.wkey--fn.is-active {
+  background: linear-gradient(145deg, rgba(224, 190, 116, 0.32), rgba(168, 128, 49, 0.18));
+  border-color: rgba(250, 232, 184, 0.65);
+  color: var(--gold-light);
+}
+
+.wkey--wide {
+  max-width: 62px;
+  flex: 1.6 1 0;
+}
+
+.wkey--space {
+  max-width: none;
+  flex: 4.6 1 0;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--ivory-muted);
+}
+
+.wkey--enter {
+  background: linear-gradient(145deg, rgba(224, 190, 116, 0.24), rgba(168, 128, 49, 0.12));
+  border-color: rgba(245, 226, 174, 0.42);
+  font-size: 1rem;
+}
+
+/* On narrow phones (<= 360px) keep keys crisp and comfortable */
+@media (max-width: 360px) {
+  .wish-keyboard { padding-inline: 3px; gap: 6px; }
+  .wkb-row { gap: 3px; }
+  .wkey { height: 37px; font-size: 1.04rem; }
+}
