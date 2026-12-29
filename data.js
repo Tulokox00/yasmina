@@ -74,6 +74,7 @@ window.CALENDAR_DAYS = [
   {
     id: "2026-12-30",
     date: "2026-12-30",
+    unlockAt: "2026-12-30T00:38:08+01:00",
     dayNumber: "30",
     monthLabel: "DIC",
     fullDateLabel: "30 de diciembre de 2026",
@@ -87,7 +88,7 @@ window.CALENDAR_DAYS = [
     image: null,
     video: null,
     audio: null,
-    filled: false
+    filled: true
   },
   {
     id: "2026-12-31",
