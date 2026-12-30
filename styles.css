@@ -4035,3 +4035,301 @@ html, body {
   .wkb-row { gap: 3px; }
   .wkey { height: 37px; font-size: 1.04rem; }
 }
+
+/* =====================================================================
+   GRAND FINALE AESTHETIC POLISH — GRANADA TWILIGHT & BRASS FILIGREE
+   (Zero text/content changes)
+   ===================================================================== */
+
+:root {
+  --twilight-rose: rgba(219, 148, 132, 0.14);
+  --brass-bright: #FFF4D2;
+  --brass: #E3C173;
+  --brass-deep: #A2782F;
+  --sapphire-ink: #040D15;
+}
+
+/* Rich layered midnight-sapphire + faint rose twilight sky */
+html, body {
+  background-color: var(--sapphire-ink);
+  background-image:
+    radial-gradient(ellipse 88% 36% at 50% 0%, #193D57 0%, #0B2031 46%, #050F18 100%),
+    radial-gradient(ellipse 70% 28% at 88% 68%, rgba(219, 148, 132, 0.08) 0%, transparent 72%);
+  background-attachment: fixed;
+}
+
+/* Delicate diamond finial twinkle on lock arch emblem */
+@keyframes moonRipple {
+  0% { transform: translate(-50%, -50%) scale(0.84); opacity: 0.55; }
+  100% { transform: translate(-50%, -50%) scale(1.42); opacity: 0; }
+}
+
+@keyframes gentleOrbit {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes rosePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(223, 158, 142, 0.24), inset 0 1px 0 rgba(255, 240, 232, 0.24); }
+  50% { box-shadow: 0 0 22px 2px rgba(223, 158, 142, 0.2), inset 0 1px 0 rgba(255, 240, 232, 0.34); }
+}
+
+/* Lock Screen: subtle concentric moonlight ripple rings behind arch */
+.arch-emblem {
+  position: relative;
+}
+
+.arch-emblem::before,
+.arch-emblem::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  border: 1px solid rgba(250, 232, 184, 0.28);
+  pointer-events: none;
+  animation: moonRipple 4.8s ease-out infinite;
+  z-index: -1;
+}
+
+.arch-emblem::after {
+  animation-delay: 2.4s;
+}
+
+.lock-title span {
+  background: linear-gradient(115deg, #FFF5D4 0%, #E3C173 46%, #F6D8CE 76%, #FFF5D4 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: foilSweep 8s ease-in-out infinite;
+}
+
+.topbar__brand {
+  background: linear-gradient(95deg, #FFF5D6 0%, #E3C173 65%, #FFF5D6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Hero Arch: deeper twilight glow framing upgraded Sierra Nevada SVG */
+.hero {
+  background:
+    radial-gradient(ellipse 80% 44% at 50% 6%, rgba(252, 229, 168, 0.22) 0%, transparent 62%),
+    radial-gradient(ellipse 70% 34% at 50% 72%, rgba(219, 148, 132, 0.08) 0%, transparent 68%),
+    linear-gradient(180deg, rgba(20, 50, 72, 0.88) 0%, rgba(8, 22, 34, 0.94) 68%, rgba(5, 14, 23, 0.97) 100%) !important;
+  border-color: rgba(245, 226, 174, 0.36) !important;
+  box-shadow:
+    0 24px 48px rgba(0, 0, 0, 0.44),
+    0 0 36px rgba(224, 190, 116, 0.08),
+    inset 0 1px 0 rgba(255, 248, 224, 0.28) !important;
+}
+
+.hero__art {
+  width: 174px !important;
+  height: 122px !important;
+  filter: drop-shadow(0 14px 28px rgba(224, 190, 116, 0.24));
+}
+
+.hero__title span {
+  background: linear-gradient(115deg, #FFF6D8 0%, #E3C173 45%, #F2CFC4 78%, #FFF6D8 100%);
+  background-size: 240% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: foilSweep 8.5s ease-in-out infinite;
+}
+
+/* Cinematic Video Banner with refined play glow */
+.video-banner {
+  border-radius: 22px !important;
+  background:
+    radial-gradient(circle at 12% 50%, rgba(252, 229, 168, 0.26) 0%, transparent 46%),
+    radial-gradient(circle at 92% 20%, rgba(219, 148, 132, 0.14) 0%, transparent 45%),
+    linear-gradient(130deg, rgba(22, 56, 80, 0.94) 0%, rgba(9, 25, 38, 0.98) 100%) !important;
+  border-color: rgba(250, 232, 184, 0.56) !important;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.42), 0 0 26px rgba(224, 190, 116, 0.1), inset 0 1px 0 rgba(255, 248, 224, 0.28) !important;
+}
+
+.video-banner__play {
+  background: radial-gradient(circle at 32% 28%, #FFF8DE 0%, #E3C173 58%, #B08535 100%);
+  box-shadow: 0 0 0 4px rgba(224, 190, 116, 0.16), 0 8px 24px rgba(224, 190, 116, 0.4);
+}
+
+/* Editorial Countdown Strip: replace plain colons with crisp diamond stars */
+.countdown-card {
+  position: relative;
+  border-top: 1px solid rgba(224, 190, 116, 0.28) !important;
+  border-bottom: 1px solid rgba(224, 190, 116, 0.28) !important;
+  background: linear-gradient(90deg, transparent, rgba(224, 190, 116, 0.05) 50%, transparent) !important;
+}
+
+.cd-sep {
+  font-size: 0 !important;
+  width: 5px;
+  height: 5px;
+  background: var(--brass);
+  transform: rotate(45deg);
+  opacity: 0.58 !important;
+  margin-top: -14px !important;
+  box-shadow: 0 0 8px rgba(224, 190, 116, 0.55);
+  flex-shrink: 0;
+}
+
+.cd-num {
+  text-shadow: 0 0 18px rgba(224, 190, 116, 0.3);
+}
+
+/* Timeline gold thread bottom diamond finial */
+.days-grid::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  bottom: 18px;
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  background: rgba(224, 190, 116, 0.42);
+  box-shadow: 0 0 8px rgba(224, 190, 116, 0.3);
+  pointer-events: none;
+}
+
+/* Refined left vertical gold ribbon on unlocked timeline plaques */
+.day-card--unlocked {
+  position: relative;
+  background:
+    radial-gradient(circle at 0% 50%, rgba(252, 229, 168, 0.22) 0%, transparent 48%),
+    linear-gradient(125deg, rgba(28, 66, 92, 0.94) 0%, rgba(10, 29, 43, 0.97) 100%) !important;
+  border-left: 3px solid var(--brass-bright) !important;
+}
+
+.day-card--unlocked .day-card__icon {
+  background: linear-gradient(145deg, rgba(255, 245, 214, 0.28), rgba(224, 190, 116, 0.1)) !important;
+  border-color: rgba(250, 232, 184, 0.48) !important;
+  box-shadow: 0 0 16px rgba(224, 190, 116, 0.25);
+}
+
+.day-card--next {
+  border-left: 3px solid var(--brass) !important;
+}
+
+/* Mihrab Dome 2028 Card: aurora brass + rose-gold rim & orbital crescent ring */
+.special-card {
+  background: linear-gradient(135deg, #FFF6D8 0%, #B88E42 26%, #205272 52%, #DF9E8E 76%, #FFF6D8 100%) !important;
+  background-size: 280% 280% !important;
+  animation: foilSweep 9s ease-in-out infinite !important;
+  box-shadow:
+    0 24px 52px rgba(0, 0, 0, 0.56),
+    0 0 42px rgba(224, 190, 116, 0.2),
+    0 0 28px rgba(219, 148, 132, 0.1) !important;
+}
+
+.special-card__inner {
+  background:
+    radial-gradient(ellipse 72% 40% at 50% 6%, rgba(252, 229, 168, 0.26) 0%, transparent 62%),
+    radial-gradient(ellipse 64% 32% at 50% 96%, rgba(219, 148, 132, 0.11) 0%, transparent 60%),
+    linear-gradient(178deg, #16364E 0%, #0A1E2E 56%, #050F18 100%) !important;
+}
+
+.special-medallion {
+  position: relative;
+}
+
+.special-medallion::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1px dashed rgba(250, 232, 184, 0.28);
+  animation: gentleOrbit 32s linear infinite;
+  pointer-events: none;
+}
+
+.special-card__date {
+  background: linear-gradient(110deg, #FFF7DC 0%, #E3C173 50%, #F5D5C8 85%, #FFF7DC 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: foilSweep 9s ease-in-out infinite;
+}
+
+/* Distinct jewel tints on the 2-column "Para nosotros" tiles */
+.wish-banner {
+  border-color: rgba(245, 226, 174, 0.44) !important;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 248, 224, 0.22) !important;
+}
+
+.wish-banner__icon {
+  background: linear-gradient(145deg, rgba(255, 245, 214, 0.24), rgba(224, 190, 116, 0.08)) !important;
+  box-shadow: 0 0 18px rgba(224, 190, 116, 0.2);
+}
+
+.note-banner {
+  border-color: rgba(223, 158, 142, 0.44) !important;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(223, 158, 142, 0.2) 0%, transparent 62%),
+    linear-gradient(165deg, rgba(24, 44, 62, 0.92) 0%, rgba(9, 20, 31, 0.96) 100%) !important;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 240, 232, 0.2) !important;
+}
+
+.note-banner__icon {
+  background: linear-gradient(145deg, rgba(245, 210, 198, 0.26), rgba(223, 158, 142, 0.1)) !important;
+  border-color: rgba(223, 158, 142, 0.48) !important;
+  color: #F7D3C7 !important;
+  animation: rosePulse 4.4s ease-in-out infinite;
+}
+
+.note-banner__text strong {
+  color: #F7D8CC !important;
+}
+
+/* Crisp frosted dock with delicate gold rim reflection */
+.bottom-dock {
+  background: rgba(5, 16, 26, 0.88) !important;
+  border: 1px solid rgba(245, 226, 174, 0.34) !important;
+  box-shadow:
+    0 20px 48px rgba(0, 0, 0, 0.68),
+    0 0 28px rgba(224, 190, 116, 0.1),
+    inset 0 1px 0 rgba(255, 248, 224, 0.26) !important;
+  backdrop-filter: blur(28px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(160%) !important;
+}
+
+/* Desktop cleanup: hide timeline bottom finial when 2-col grid */
+@media (min-width: 760px) {
+  .days-grid::after { display: none; }
+}
+
+/* Wish modal polish */
+.wish-list-title {
+  position: relative;
+  padding-top: 12px;
+  border-top: 1px solid rgba(224, 190, 116, 0.16);
+}
+
+.simple-wish {
+  background:
+    radial-gradient(circle at 0% 50%, rgba(224, 190, 116, 0.12) 0%, transparent 45%),
+    linear-gradient(135deg, rgba(18, 44, 64, 0.84), rgba(7, 20, 31, 0.94)) !important;
+  border-color: rgba(224, 190, 116, 0.26) !important;
+  border-left: 3px solid var(--brass) !important;
+}
+
+.modal-handle {
+  width: 44px;
+  background: linear-gradient(90deg, rgba(224, 190, 116, 0.2), rgba(250, 240, 206, 0.55), rgba(224, 190, 116, 0.2));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arch-emblem::before,
+  .arch-emblem::after,
+  .lock-title span,
+  .special-medallion::before,
+  .special-card__date,
+  .note-banner__icon {
+    animation: none !important;
+  }
+}
