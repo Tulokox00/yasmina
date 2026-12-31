@@ -97,16 +97,16 @@ window.CALENDAR_DAYS = [
     monthLabel: "DIC",
     fullDateLabel: "31 de diciembre de 2026",
     symbol: "star",
-    tag: "",
+    tag: "Nuestro 2027",
     detailBadge: "",
     arabicPhrase: "الحمد لله",
-    title: "Noche 4 · Fin de Año",
-    message: "Despidiendo el año con gratitud por habernos encontrado.",
+    title: "Nos vamos a 2027",
+    message: "Nos conocimos en 2025 y ahora ya vamos a 2027 para mi fuiste un regalo de dios, eres todo lo que un dia soñe y aunque a veces tengamos momentos dificiles en esos momentos es cuando mas me doy cuenta de lo mucho que te amo, nunca podria vivir sin ti y nunca me imaginaria una vida sin ti, gracias por todo el tiempo que llevamos y por todo lo que hemos pasado te amo muchisimo.",
     quote: "",
     image: null,
-    video: null,
+    video: "assets/2027.mp4",
     audio: null,
-    filled: false
+    filled: true
   },
   {
     id: "2027-01-01",
